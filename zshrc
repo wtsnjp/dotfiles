@@ -39,7 +39,7 @@ function __uniq_path() {
   __add_path "$HOME/bin"
 
   # delete overlapped paths
-  typeset -U path
+  typeset -gU path
 }
 
 ## __shortcut <alias> <command>
@@ -75,9 +75,6 @@ source "$HOME/.zplug/init.zsh" > /dev/null 2>&1
 zplug "zsh-users/zsh-completions"
 zplug "zsh-users/zsh-syntax-highlighting", defer:2
 
-# load plugins
-zplug load
-
 # install plugins if there are plugins that have not been installed
 if ! zplug check --verbose; then
   printf "Install? [y/N]: "
@@ -87,6 +84,9 @@ if ! zplug check --verbose; then
   fi
 fi
 
+# load plugins
+zplug load
+
 #---------------------------
 # Completion
 #---------------------------
@@ -94,15 +94,14 @@ fi
 # load local completion functions
 fpath=($HOME/.zsh/completions $fpath)
 
-# travis (gem)
-__exec_file "$HOME/.travis/travis.sh"
-
 # enable completion
-autoload -U compinit
+autoload -Uz compinit
 compinit -u
 
-# do not suggest current dir
+# case-insensitive completion
 zstyle ':completion:*' matcher-list '' 'm:{a-z}={A-Z}' '+m:{A-Z}={a-z}'
+
+# do not suggest current dir
 zstyle ':completion:*' ignore-parents parent pwd ..
 
 #---------------------------
@@ -120,9 +119,9 @@ fi
 #---------------------------
 
 # dir and its size
-export HISTFILE="$HOME/.zsh_history"
-export HISTSIZE=20000
-export SAVEHIST=20000
+HISTFILE="$HOME/.zsh_history"
+HISTSIZE=20000
+SAVEHIST=20000
 
 # ignore duplication command history list
 setopt hist_ignore_dups
@@ -131,7 +130,7 @@ setopt hist_ignore_dups
 setopt share_history
 
 # extend history search
-autoload history-search-end
+autoload -Uz history-search-end
 zle -N history-beginning-search-backward-end history-search-end
 zle -N history-beginning-search-forward-end history-search-end
 bindkey "^P" history-beginning-search-backward-end
@@ -166,8 +165,7 @@ case $OSTYPE in
     # Homebrew for Apple Silicon
     [ -f /opt/homebrew/bin/brew ] && eval $(/opt/homebrew/bin/brew shellenv)
     # others
-    __add_path "/usr/local/opt/gettext/bin"
-    __add_path "/opt/homebrew/bin/openssl/bin"
+    __add_path "/opt/homebrew/opt/openssl/bin"
     __add_path "/Applications/Visual Studio Code.app/Contents/Resources/app/bin"
     ;;
 esac
@@ -177,7 +175,6 @@ __add_path "$HOME/.rbenv/bin"
 __add_path "$HOME/.pyenv/bin"
 __is_cmd rbenv && eval "$(rbenv init -)"
 __is_cmd pyenv && eval "$(pyenv init -)"
-__is_cmd pyenv && eval "$(pyenv init --path)"
 
 # use binary from cargo
 __add_path "$HOME/.cargo/bin"
@@ -206,8 +203,8 @@ alias cp="cp -i"
 alias mv="mv -i"
 
 # help for zsh buitlins
-unalias run-help
-autoload run-help
+(( ${+aliases[run-help]} )) && unalias run-help
+autoload -Uz run-help
 export HELPDIR="/usr/share/zsh/${ZSH_VERSION}/help"
 alias help=run-help
 
