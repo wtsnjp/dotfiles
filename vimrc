@@ -278,6 +278,7 @@ set history=10000
 
 filetype plugin indent off
 let s:dein_enable = 0
+let g:dein#types#git#pull_command = 'pull --rebase'
 
 if s:use_dein && v:version >= 704
   let s:dein_enable = 1
