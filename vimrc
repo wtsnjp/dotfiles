@@ -70,14 +70,6 @@ autocmd vimrc BufNewFile,BufRead *.tsv setlocal ft=tsv
 " Open *.rq file with filetype=sparql
 autocmd vimrc BufNewFile,BufRead *.rq setlocal ft=sparql
 
-" Restoration the position of cursor
-autocmd vimrc BufReadPost * call s:move_to_last_position()
-function! s:move_to_last_position() abort
-  if line("'\"") > 1 && line("'\"") <= line("$")
-    execute 'normal! g`"'
-  endif
-endfunction
-
 " Prepare ~/.vim dir
 let s:vimdir = $HOME . '/.vim'
 let s:vimdata = s:vimdir . '/data'
@@ -244,9 +236,9 @@ set ignorecase
 set smartcase
 
 " Very magic by default
-cnoremap <expr> s/ getcmdline() =~# '^\A*$' ? 's/' : 's/'
-cnoremap <expr> g/ getcmdline() =~# '^\A*$' ? 'g/' : 'g/'
-cnoremap <expr> v/ getcmdline() =~# '^\A*$' ? 'v/' : 'v/'
+cnoremap <expr> s/ getcmdline() =~# '^\A*$' ? 's/\v' : 's/'
+cnoremap <expr> g/ getcmdline() =~# '^\A*$' ? 'g/\v' : 'g/'
+cnoremap <expr> v/ getcmdline() =~# '^\A*$' ? 'v/\v' : 'v/'
 cnoremap s// s//
 cnoremap g// g//
 cnoremap v// v//
@@ -280,7 +272,7 @@ filetype plugin indent off
 let s:dein_enable = 0
 let g:dein#types#git#pull_command = 'pull --rebase'
 
-if s:use_dein && v:version >= 704
+if s:use_dein && v:version >= 802
   let s:dein_enable = 1
 
   " Set dein paths
@@ -317,7 +309,6 @@ if s:use_dein && v:version >= 704
 
     " Utility
     call dein#add('Shougo/vimproc', {'build': 'make'})
-    call dein#add('Shougo/vimshell', {'lazy': 1})
     call dein#add('vim-scripts/sudo.vim')
     call dein#add('vim-jp/vital.vim')
     "call dein#add('tyru/vim-altercmd')
@@ -411,7 +402,7 @@ if s:use_dein && v:version >= 704
     call dein#add('vim-scripts/sparql.vim')
 
     " Binary
-    call dein#add('Shougo/vinarise', {'lazy': 1})
+    call dein#add('Shougo/vinarise', {'on_cmd': 'Vinarise'})
 
     " References
     call dein#add('thinca/vim-ref')
@@ -600,9 +591,11 @@ let g:indentLine_enabled = 0
 
 " lexima {{{
 
-call lexima#init()
-call lexima#add_rule({'char': "'", 'at': 'r\%#', 'input_after': "'", 'filetype': 'python'})
-call lexima#add_rule({'char': "'", 'at': 'f\%#', 'input_after': "'", 'filetype': 'python'})
+if s:dein_enable
+  call lexima#init()
+  call lexima#add_rule({'char': "'", 'at': 'r\%#', 'input_after': "'", 'filetype': 'python'})
+  call lexima#add_rule({'char': "'", 'at': 'f\%#', 'input_after': "'", 'filetype': 'python'})
+endif
 
 " }}}
 
@@ -786,9 +779,9 @@ let g:syntastic_mode_map = { 'mode': 'passive', 'active_filetypes': ['ruby'] }
 
 " Enable with -b option
 autocmd vimrc BufReadPre   *.bin let &binary =1
-autocmd vimrc BufReadPost  * if &binary | Vinarise
+autocmd vimrc BufReadPost  * if &binary | Vinarise | endif
 autocmd vimrc BufWritePre  * if &binary | Vinarise | endif
-autocmd vimrc BufWritePost * if &binary | Vinarise
+autocmd vimrc BufWritePost * if &binary | Vinarise | endif
 
 " }}}
 
@@ -846,8 +839,8 @@ vnoremap <silent> cy  c<C-r>0<Esc>:let@/=@1<CR>:nohlsearch<CR>
 nnoremap <silent> ciy ciw<C-r>0<Esc>:let@/=@1<CR>:nohlsearch<CR>
 
 " Bring middle position after word search
-nmap n  nzzzv
-nmap N  Nzzzv
+nnoremap n  nzzzv
+nnoremap N  Nzzzv
 nmap *  <Plug>(asterisk-z*)zz
 nmap #  <Plug>(asterisk-z#)zz
 nmap g* <Plug>(asterisk-gz*)zz
@@ -861,7 +854,6 @@ function! s:substitute_search_toggle(type, line) abort
     let range = s:get_once('s:range', '%')
     return "\<End>\<C-U>\<BS>" . substitute(a:line, '^\(.*\)', ':' . range . 's/\1', '')
   elseif a:type ==# ':'
-    let g:line = a:line
     let [s:range, expr] = matchlist(a:line, '^\(.*\)s\%[ubstitute]\/\(.*\)$')[1:2]
     if s:range ==# '''<,''>'
       call setpos('.', getpos('''<'))
@@ -1101,7 +1093,7 @@ command! CleanDeindir call s:clean_deindir()
 function! s:clean_deindir() abort
   let l:repolist = dein#check_clean()
   for r in l:repolist
-    call system('rm -rf ' . r)
+    call delete(r, 'rf')
   endfor
   echo 'Deleted ' . len(l:repolist) . ' plugin(s).'
 endfunction
