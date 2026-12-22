@@ -38,7 +38,6 @@ dotfiles_map = {
 if os == :macos
   # macOS specific features
   dotfiles_map["zsh/functions/macos.zsh"] = HOME / ".zsh/functions/macos.zsh"
-  dotfiles_map["hammerspoon/init.lua"] = HOME / ".hammerspoon/init.lua"
   dotfiles_map["gitconfig.macos"] = HOME / ".gitconfig"
 else
   dotfiles_map["gitconfig"] = HOME / ".gitconfig"
@@ -69,6 +68,7 @@ dotfiles_map = dotfiles_map.sort.to_h
 
 # files that used to be managed in dotifles
 legacies = {
+  "hammerspoon/init.lua" => HOME / ".hammerspoon/init.lua",
   "latexmkrc" => HOME / ".latexmkrc",
   "zsh/completions/_blog" => HOME / ".zsh/completions/_blog",
   "zsh/completions/_texdoc" => HOME / ".zsh/completions/_texdoc",
